@@ -3,126 +3,132 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MedRecord - Dashboard</title>
+    <title>MedRecord</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <div class="app-container">
-        <!-- Sidebar -->
+    <button id="langToggle" class="lang-toggle-btn" onclick="app.i18n.toggle()">
+        <i class="fa-solid fa-language"></i> <span id="langText">عربي</span>
+    </button>
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Auth Section -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-box">
+            <div class="logo center mb-4">
+                <i class="fa-solid fa-heart-pulse"></i>
+                <span>MedRecord</span>
+            </div>
+            
+            <form id="loginForm" class="auth-form" onsubmit="app.auth.login(event)">
+                <h2 data-i18n="login_title">Welcome Back</h2>
+                <div class="form-group">
+                    <label data-i18n="national_id">National ID</label>
+                    <input type="text" id="loginId" required>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="password">Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn primary-btn full-width" data-i18n="login_btn">Login</button>
+                <div class="auth-switch">
+                    <span data-i18n="no_account">Don't have an account?</span> 
+                    <a href="#" onclick="app.ui.showRegister()" data-i18n="register_link">Register here</a>
+                </div>
+            </form>
+
+            <form id="registerForm" class="auth-form hidden" onsubmit="app.auth.register(event)">
+                <h2 data-i18n="register_title">Create Account</h2>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label data-i18n="role">Role</label>
+                        <select id="regRole">
+                            <option value="patient" data-i18n="role_patient">Patient</option>
+                            <option value="doctor" data-i18n="role_doctor">Doctor</option>
+                        </select>
+                    </div>
+                    <div class="form-group half">
+                        <label data-i18n="national_id">National ID</label>
+                        <input type="text" id="regId" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="full_name">Full Name</label>
+                    <input type="text" id="regName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group half">
+                        <label data-i18n="phone">Phone Number</label>
+                        <input type="tel" id="regPhone" required>
+                    </div>
+                    <div class="form-group half">
+                        <label data-i18n="email">Email</label>
+                        <input type="email" id="regEmail" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="password">Password</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <button type="submit" class="btn primary-btn full-width" data-i18n="register_btn">Register</button>
+                
+                <div class="auth-switch">
+                    <span data-i18n="has_account">Already have an account?</span> 
+                    <a href="#" onclick="app.ui.showLogin()" data-i18n="login_link">Login here</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- App Section -->
+    <div id="appContainer" class="app-container hidden">
         <aside class="sidebar">
             <div class="logo">
                 <i class="fa-solid fa-heart-pulse"></i>
                 <span>MedRecord</span>
             </div>
-            <nav class="nav-menu">
-                <a href="#" class="nav-item active">
-                    <i class="fa-solid fa-house"></i>
-                    <span>Dashboard</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-users"></i>
-                    <span>Patients</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-calendar-check"></i>
-                    <span>Appointments</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-file-medical"></i>
-                    <span>Records</span>
-                </a>
-                <a href="#" class="nav-item">
-                    <i class="fa-solid fa-gear"></i>
-                    <span>Settings</span>
-                </a>
-            </nav>
+            <nav class="nav-menu" id="navMenu"></nav>
             <div class="user-profile">
-                <div class="avatar">DR</div>
+                <div class="avatar" id="sidebarAvatar">U</div>
                 <div class="user-info">
-                    <span class="user-name">Dr. Smith</span>
-                    <span class="user-role">Cardiologist</span>
+                    <span class="user-name" id="sidebarName">Name</span>
+                    <span class="user-role" id="sidebarRole">Role</span>
                 </div>
+                <button class="logout-btn icon-btn ml-auto" onclick="app.auth.logout()" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
             </div>
         </aside>
 
-        <!-- Main Content -->
         <main class="main-content">
+            <!-- Global header -->
             <header class="top-header">
-                <div class="search-bar">
+                <!-- Doctor Search -->
+                <div class="search-bar hidden" id="doctorSearch">
                     <i class="fa-solid fa-search"></i>
-                    <input type="text" placeholder="Search patients, records...">
+                    <input type="text" id="patientSearchInput" data-i18n-prop="placeholder" data-i18n="search_patient_placeholder" placeholder="Enter Patient National ID...">
+                    <button class="btn secondary-btn" onclick="app.doctor.searchPatient()" data-i18n="search_btn">Search</button>
                 </div>
-                <div class="header-actions">
-                    <button class="icon-btn">
-                        <i class="fa-regular fa-bell"></i>
-                        <span class="badge">3</span>
-                    </button>
-                    <button class="btn primary-btn">+ New Patient</button>
+
+                <!-- Patient Doctor List (For messaging) -->
+                <div class="search-bar hidden" id="patientDoctorSelect">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <select id="doctorSelectMenu" onchange="app.patient.selectDoctorChat(this.value)">
+                        <option value="" data-i18n="select_doc_msg">Select a doctor to message...</option>
+                    </select>
                 </div>
             </header>
 
-            <div class="dashboard-content">
-                <h1 class="page-title">Overview</h1>
-                
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon blue">
-                            <i class="fa-solid fa-users"></i>
-                        </div>
-                        <div class="stat-details">
-                            <h3>Total Patients</h3>
-                            <p class="stat-number">1,248</p>
-                            <span class="stat-trend positive"><i class="fa-solid fa-arrow-up"></i> 12%</span>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon green">
-                            <i class="fa-solid fa-calendar-day"></i>
-                        </div>
-                        <div class="stat-details">
-                            <h3>Today's Appts</h3>
-                            <p class="stat-number">24</p>
-                            <span class="stat-trend positive"><i class="fa-solid fa-arrow-up"></i> 4%</span>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon purple">
-                            <i class="fa-solid fa-file-prescription"></i>
-                        </div>
-                        <div class="stat-details">
-                            <h3>Prescriptions</h3>
-                            <p class="stat-number">156</p>
-                            <span class="stat-trend negative"><i class="fa-solid fa-arrow-down"></i> 2%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="content-grid">
-                    <div class="recent-patients card">
-                        <div class="card-header">
-                            <h2>Recent Patients</h2>
-                            <a href="#" class="view-all">View All</a>
-                        </div>
-                        <div class="patient-list" id="patientList">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
-
-                    <div class="upcoming-appointments card">
-                        <div class="card-header">
-                            <h2>Upcoming Schedule</h2>
-                            <a href="#" class="view-all">View All</a>
-                        </div>
-                        <div class="appointment-list" id="appointmentList">
-                            <!-- Populated by JS -->
-                        </div>
-                    </div>
-                </div>
+            <div class="dashboard-content" id="mainView">
+                <!-- Content injected here -->
             </div>
         </main>
     </div>
+
+    <!-- JS Scripts -->
     <script src="script.js"></script>
 </body>
 </html>
